@@ -9,7 +9,7 @@ Add the plugin to your `nf-test.config`:
 ```groovy title="nf-test.config"
 config {
     plugins {
-        load "nft-utils@2.0.0"
+        load "nft-utils@2.0.1"
     }
 }
 ```
