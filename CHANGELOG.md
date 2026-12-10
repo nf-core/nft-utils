@@ -3,6 +3,12 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- [#144](https://github.com/nf-core/nft-utils/pull/144) `nfcoreUnlink()` ignores a missing library or modules directory, as in `nf-test --dry-run` (@maxulysse)
+
 ## [2.0.0]
 
 ### Added

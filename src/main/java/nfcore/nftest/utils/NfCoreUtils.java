@@ -177,24 +177,41 @@ public final class NfCoreUtils {
   public static void nfcoreLink(
       final String libDir,
       final String modulesDir) throws IOException {
+    // Absolute, so links to it resolve from any directory
+    Path libModulesDir = Paths.get(libDir, "modules").toAbsolutePath();
+    if (!Files.isDirectory(libModulesDir)) {
+      throw new IOException(
+        "Library modules directory does not exist: " + libModulesDir
+      );
+    }
     Path destModulesDir = Paths.get(modulesDir);
-    linkInto(libraryModulesDir(libDir, destModulesDir), destModulesDir);
+    if (!Files.exists(destModulesDir)) {
+      throw new IOException(
+        "Modules directory does not exist: " + destModulesDir.toAbsolutePath()
+      );
+    }
+    linkInto(libModulesDir, destModulesDir);
   }
 
   /**
    * Remove the links to a library from a modules directory.
    *
+   * Does nothing if the modules directory does not exist, as in an nf-test
+   * cleanup block run by a dry run, which skips setup. Links to a library
+   * that no longer exists are still removed.
+   *
    * @param libDir An nf-core library initialised by nfcoreInitialise()
    * @param modulesDir Location the library was made available at
-   * @throws IOException if either directory does not exist or a link cannot
-   *     be read or removed
+   * @throws IOException if a link cannot be read or removed
    */
   public static void nfcoreUnlink(
       final String libDir,
       final String modulesDir) throws IOException {
     Path destModulesDir = Paths.get(modulesDir);
-    Path libModulesDir =
-      libraryModulesDir(libDir, destModulesDir).toRealPath();
+    if (!Files.exists(destModulesDir)) {
+      return;
+    }
+    Path libModulesDir = canonical(Paths.get(libDir, "modules"));
     List<Path> links;
     // Links are not followed, so only links inside the modules directory,
     // which is resolved first as it may itself be a link
@@ -204,9 +221,7 @@ public final class NfCoreUtils {
     for (Path link : links) {
       // A relative link target is relative to the folder of the link
       Path target = link.resolveSibling(Files.readSymbolicLink(link));
-      // getCanonicalFile resolves links, and paths that no longer exist
-      if (target.toFile().getCanonicalFile().toPath()
-          .startsWith(libModulesDir)) {
+      if (canonical(target).startsWith(libModulesDir)) {
         Files.delete(link);
         System.out.println("Removed symlink: " + link);
       }
@@ -214,30 +229,15 @@ public final class NfCoreUtils {
   }
 
   /**
-   * The modules directory of a library, after checking that it and the
-   * modules directory to link it into exist.
+   * Resolve links in a path, unlike Path.toRealPath() also for a path that
+   * no longer exists, such as a deleted library.
    *
-   * @param libDir An nf-core library initialised by nfcoreInitialise()
-   * @param modulesDir Location to make the library available at
-   * @return The absolute modules directory of the library
-   * @throws IOException if either directory does not exist
+   * @param path The path to resolve
+   * @return The canonical path
+   * @throws IOException if the path cannot be resolved
    */
-  private static Path libraryModulesDir(
-      final String libDir,
-      final Path modulesDir) throws IOException {
-    // Absolute, so links to it resolve from any directory
-    Path libModulesDir = Paths.get(libDir, "modules").toAbsolutePath();
-    if (!Files.isDirectory(libModulesDir)) {
-      throw new IOException(
-        "Library modules directory does not exist: " + libModulesDir
-      );
-    }
-    if (!Files.exists(modulesDir)) {
-      throw new IOException(
-        "Modules directory does not exist: " + modulesDir.toAbsolutePath()
-      );
-    }
-    return libModulesDir;
+  private static Path canonical(final Path path) throws IOException {
+    return path.toFile().getCanonicalFile().toPath();
   }
 
   /**

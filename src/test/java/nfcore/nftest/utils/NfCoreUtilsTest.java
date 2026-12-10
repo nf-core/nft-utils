@@ -48,6 +48,36 @@ class NfCoreUtilsTest {
   }
 
   @Test
+  void shouldIgnoreMissingLibraryOnUnlink() throws IOException {
+    Path mods = Files.createDirectories(dir.resolve("mods/nf-core/local"));
+    assertDoesNotThrow(() -> Methods.nfcoreUnlink(
+      dir.resolve("missing").toString(), dir.resolve("mods").toString()));
+    assertTrue(Files.isDirectory(mods));
+  }
+
+  @Test
+  void shouldIgnoreMissingModulesDirOnUnlink() throws IOException {
+    Path lib = library("lib", "fastqc");
+    assertDoesNotThrow(() -> Methods.nfcoreUnlink(
+      lib.toString(), dir.resolve("missing").toString()));
+    assertDoesNotThrow(() -> Methods.nfcoreUnlink(
+      dir.resolve("missing").toString(), dir.resolve("missing").toString()));
+  }
+
+  @Test
+  void shouldUnlinkLinksIntoADeletedLibrary() throws IOException {
+    Path lib = library("lib", "fastqc");
+    Path mods = Files.createDirectories(dir.resolve("mods"));
+    Methods.nfcoreLink(lib.toString(), mods.toString());
+    Methods.nfcoreDeleteLibrary(lib.toString());
+
+    Methods.nfcoreUnlink(lib.toString(), mods.toString());
+
+    assertFalse(Files.exists(mods.resolve("nf-core"),
+      LinkOption.NOFOLLOW_LINKS));
+  }
+
+  @Test
   void shouldLinkLibraryGivenAsRelativePath() throws IOException {
     // Under the working directory, so the relative path does not climb to /
     Path base = Files.createTempDirectory(
