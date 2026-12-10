@@ -184,17 +184,26 @@ public final class NfCoreUtils {
   /**
    * Remove the links to a library from a modules directory.
    *
+   * Does nothing if the modules directory does not exist, and removes links
+   * to a library that no longer exists: there is then nothing to unlink, as
+   * in an nf-test cleanup block run by a dry run, which skips setup.
+   *
    * @param libDir An nf-core library initialised by nfcoreInitialise()
    * @param modulesDir Location the library was made available at
-   * @throws IOException if either directory does not exist or a link cannot
-   *     be read or removed
+   * @throws IOException if a link cannot be read or removed
    */
   public static void nfcoreUnlink(
       final String libDir,
       final String modulesDir) throws IOException {
     Path destModulesDir = Paths.get(modulesDir);
-    Path libModulesDir =
-      libraryModulesDir(libDir, destModulesDir).toRealPath();
+    if (!Files.exists(destModulesDir)) {
+      System.out.println("Nothing to unlink: modules directory does not exist: "
+        + destModulesDir.toAbsolutePath());
+      return;
+    }
+    // getCanonicalFile, as the library may be missing or already deleted
+    Path libModulesDir = Paths.get(libDir, "modules").toFile()
+      .getCanonicalFile().toPath();
     List<Path> links;
     // Links are not followed, so only links inside the modules directory,
     // which is resolved first as it may itself be a link

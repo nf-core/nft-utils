@@ -524,7 +524,7 @@ This creates a symlink at `${baseDir}/modules/nf-core`. Reference nf-core module
 
 ### `nfcoreUnlink()` - Unlink a temporary library from your modules directory
 
-Removes all symlinks pointing to the temporary library. Takes the same arguments as `nfcoreLink()`, and also fails the test on a missing library or modules directory.
+Removes all symlinks pointing to the temporary library. Takes the same arguments as `nfcoreLink()`. A missing library or modules directory leaves nothing to unlink, so it does not fail the test: `nfcoreUnlink()` can run in a `cleanup` block, which `nf-test --dry-run` runs without `setup`.
 
 ```groovy
 setup {
