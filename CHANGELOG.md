@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- [#143](https://github.com/nf-core/nft-utils/issues/143) `nfcoreUnlink()` does not fail on a missing library or modules directory, so it works in `cleanup` blocks during `nf-test --dry-run`
+- [#143](https://github.com/nf-core/nft-utils/issues/143) `nfcoreUnlink()` warns instead of failing on a missing library or modules directory, so it works in `cleanup` blocks during `nf-test --dry-run`
 
 ## [2.0.0]
 

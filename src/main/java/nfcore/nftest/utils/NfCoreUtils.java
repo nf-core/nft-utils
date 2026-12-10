@@ -197,13 +197,17 @@ public final class NfCoreUtils {
       final String modulesDir) throws IOException {
     Path destModulesDir = Paths.get(modulesDir);
     if (!Files.exists(destModulesDir)) {
-      System.out.println("Nothing to unlink: modules directory does not exist: "
-        + destModulesDir.toAbsolutePath());
+      System.err.println("Warning: modules directory does not exist, nothing"
+        + " to unlink: " + destModulesDir.toAbsolutePath());
       return;
     }
     // getCanonicalFile, as the library may be missing or already deleted
     Path libModulesDir = Paths.get(libDir, "modules").toFile()
       .getCanonicalFile().toPath();
+    if (!Files.isDirectory(libModulesDir)) {
+      System.err.println("Warning: library modules directory does not exist,"
+        + " removing only links left to it: " + libModulesDir);
+    }
     List<Path> links;
     // Links are not followed, so only links inside the modules directory,
     // which is resolved first as it may itself be a link
